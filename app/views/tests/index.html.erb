@@ -1,0 +1,34 @@
+<% page_title "Тесты" %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">Библиотека</p>
+    <h1>Ваши тесты</h1>
+    <p class="hero__text">Каждый тест хранит вопросы, медиа и правила ответов. Выберите тест для редактирования или запуска.</p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Новый тест", new_test_path, class: "button button--primary" %>
+  </div>
+</section>
+
+<% if @tests.any? %>
+  <section class="content-grid content-grid--2">
+    <% @tests.each do |test| %>
+      <article class="card card--interactive">
+        <p class="eyebrow"><%= russian_count(test.questions.count, "вопрос", "вопроса", "вопросов") %></p>
+        <h2><%= test.title %></h2>
+        <p><%= test.description.presence || "Описание пока не заполнено." %></p>
+        <div class="actions">
+          <%= link_to "Открыть", test_path(test), class: "button button--primary" %>
+          <%= link_to "Редактировать", edit_test_path(test), class: "button button--ghost" %>
+        </div>
+      </article>
+    <% end %>
+  </section>
+<% else %>
+  <section class="card empty-block">
+    <h2>Тестов пока нет</h2>
+    <p>Создайте первый тест и добавьте в него вопросы, чтобы начать работу.</p>
+    <%= link_to "Создать тест", new_test_path, class: "button button--primary" %>
+  </section>
+<% end %>

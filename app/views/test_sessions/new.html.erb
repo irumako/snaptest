@@ -1,0 +1,37 @@
+<% page_title "Новая сессия" %>
+
+<section class="card card--narrow">
+  <div class="page-header page-header--compact">
+    <div class="page-header__intro">
+      <p class="eyebrow">Запуск теста</p>
+      <h1>Новая сессия</h1>
+      <p class="hero__text">Выберите тест, класс и режим участия. После создания откроется экран ведущего с QR для подключения.</p>
+    </div>
+  </div>
+
+  <%= render "shared/errors", object: @test_session %>
+
+  <%= form_with model: @test_session, class: "stack form-shell" do |form| %>
+    <div class="form-grid">
+      <label class="field">
+        <span>Тест</span>
+        <%= form.collection_select :assessment_id, @tests, :id, :title, { prompt: "Выберите тест" }, { required: true } %>
+      </label>
+
+      <label class="field">
+        <span>Класс (необязательно)</span>
+        <%= form.collection_select :school_class_id, @school_classes, :id, :name, { include_blank: "Без выбранного класса" } %>
+      </label>
+
+      <label class="field">
+        <span>Режим участия</span>
+        <%= form.select :participant_mode, [["Выбор ученика из класса", "class_select"], ["Ручной ввод имени", "manual_name"], ["Анонимно", "anonymous"]] %>
+      </label>
+    </div>
+
+    <div class="actions">
+      <%= form.submit "Создать сессию", class: "button button--primary" %>
+      <%= link_to "Отмена", test_sessions_path, class: "button button--ghost" %>
+    </div>
+  <% end %>
+</section>

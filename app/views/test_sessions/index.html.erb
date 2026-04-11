@@ -1,0 +1,41 @@
+<% page_title "Сессии" %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">История запусков</p>
+    <h1>Сессии тестирования</h1>
+    <p class="hero__text">Отслеживайте активные и завершённые сессии, переходите в режим ведущего и просматривайте результаты.</p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Новая сессия", new_test_session_path, class: "button button--primary" %>
+  </div>
+</section>
+
+<section class="card table-shell">
+  <% if @test_sessions.any? %>
+    <div class="table-head">
+      <span>Тест</span>
+      <span>Режим</span>
+      <span>Статус</span>
+      <span>Действия</span>
+    </div>
+    <div class="table-body">
+      <% @test_sessions.each do |test_session| %>
+        <div class="table__row">
+          <div>
+            <strong><%= test_session.assessment.title %></strong>
+            <p><%= test_session.school_class&.name || "Без класса" %></p>
+          </div>
+          <div><%= participant_mode_label(test_session) %></div>
+          <div><%= status_badge(session_status_label(test_session), test_session.status) %></div>
+          <div class="actions actions--inline">
+            <%= link_to "Экран ведущего", host_test_session_path(test_session), class: "button button--ghost" %>
+            <%= link_to "Результаты", results_test_session_path(test_session), class: "button button--ghost" %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="empty-state">После первого запуска здесь появится история сессий.</p>
+  <% end %>
+</section>

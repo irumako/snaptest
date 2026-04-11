@@ -1,0 +1,88 @@
+<div id="<%= dom_id(test_session, :host_stage) %>">
+  <% if test_session.lobby? %>
+    <section class="projector-stage projector-stage--lobby-split">
+      <article class="card card--qr lobby-qr-pane">
+        <p class="eyebrow qr-caption">Сканируйте QR-код</p>
+        <div class="qr-card qr-card--huge"><%= render_qr_svg(join_url(test_session.join_token)) %></div>
+        <p class="join-link join-link--dark join-link--large"><%= join_url(test_session.join_token) %></p>
+      </article>
+
+      <article class="card lobby-info-pane">
+        <div class="lobby-meta">
+          <p class="eyebrow">Участники</p>
+          <h2 class="lobby-count"><%= test_session.participants_count_label %></h2>
+          <% if test_session.school_class.present? %>
+            <p class="lobby-class"><%= test_session.school_class.name %></p>
+          <% end %>
+        </div>
+        <div class="actions actions--center">
+          <%= button_to "Начать тест", start_test_session_path(test_session), method: :patch, class: "button button--primary button--hero" %>
+        </div>
+      </article>
+    </section>
+  <% elsif test_session.finished? %>
+    <section class="projector-stage projector-stage--finished">
+      <article class="card card--hero">
+        <p class="eyebrow">Завершено</p>
+        <h2>Тест завершён</h2>
+        <p>Все ответы собраны. Откройте результаты, чтобы показать итоги.</p>
+        <div class="actions actions--center">
+          <%= link_to "Открыть результаты", results_test_session_path(test_session), class: "button button--primary" %>
+        </div>
+      </article>
+    </section>
+  <% else %>
+    <% question = test_session.current_question %>
+    <% answered_count = test_session.session_answers.where(question: question).distinct.count(:session_participant_id) %>
+    <% option_symbols = ["&#9650;", "&#9670;", "&#9679;", "&#9632;"] %>
+
+    <section class="projector-stage <%= "projector-stage--question-only" unless question.single_choice? %>">
+      <article class="kahoot-question">
+        <header class="kahoot-question__header">
+          <% if test_session.current_question_deadline.present? %>
+            <div class="kahoot-pill kahoot-pill--timer timer" data-controller="countdown" data-countdown-ends-at-value="<%= test_session.current_question_deadline.iso8601 %>" data-countdown-auto-next-url-value="<%= next_question_test_session_path(test_session) %>" data-countdown-question-position-value="<%= test_session.current_question_position %>"><span data-countdown-target="value">00:00</span></div>
+          <% else %>
+            <div class="kahoot-pill kahoot-pill--timer"><span>--:--</span></div>
+          <% end %>
+
+          <div class="kahoot-question__title-wrap">
+            <p class="kahoot-question__progress">Вопрос <%= test_session.current_question_position + 1 %> / <%= test_session.assessment.questions.count %></p>
+            <h2><%= question.body %></h2>
+          </div>
+
+          <div class="kahoot-pill kahoot-pill--answers">
+            <strong><%= answered_count %></strong>
+            <span>Ответов</span>
+          </div>
+        </header>
+
+        <% if question.media_gallery.any? || question.video_url.present? %>
+          <div class="kahoot-question__media">
+            <% if question.media_gallery.any? %>
+              <img src="<%= question.media_gallery.first %>" alt="Иллюстрация к вопросу">
+            <% else %>
+              <div class="video-card"><%= question.video_url %></div>
+            <% end %>
+          </div>
+        <% end %>
+      </article>
+
+      <% if question.single_choice? %>
+        <div class="kahoot-options">
+          <% question.answer_options.first(4).each_with_index do |option, index| %>
+            <div class="kahoot-option kahoot-option--<%= index + 1 %>">
+              <span class="kahoot-option__symbol"><%= option_symbols[index].html_safe %></span>
+              <span class="kahoot-option__text"><%= option.content %></span>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <div class="actions actions--spread">
+        <%= button_to "Завершить", finish_test_session_path(test_session), method: :patch, class: "button button--ghost" %>
+        <%= button_to(test_session.current_question_position + 1 == test_session.assessment.questions.count ? "Завершить тест" : "Следующий вопрос", next_question_test_session_path(test_session), method: :patch, class: "button button--primary") %>
+      </div>
+    </section>
+  <% end %>
+</div>
+

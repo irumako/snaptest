@@ -1,0 +1,9 @@
+<% if @question.single_choice? %>
+  <%= turbo_stream.replace dom_id(@test_session, :participant_stage) do %>
+    <div id="<%= dom_id(@test_session, :participant_stage) %>">
+      <%= render "joins/participant_stage", test_session: @test_session, participant: @participant, available_students: [] %>
+    </div>
+  <% end %>
+<% else %>
+  <%= turbo_stream.update "answer_feedback", "" %>
+<% end %>

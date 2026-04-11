@@ -1,0 +1,59 @@
+<% page_title @school_class.name %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">Класс</p>
+    <h1><%= @school_class.name %></h1>
+    <p class="hero__text"><%= @school_class.description.presence || "Описание класса не заполнено." %></p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Статистика", statistics_school_class_path(@school_class), class: "button button--ghost" %>
+    <%= link_to "Редактировать", edit_school_class_path(@school_class), class: "button button--primary" %>
+  </div>
+</section>
+
+<section class="content-grid content-grid--2">
+  <article class="card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Состав класса</p>
+        <h2>Ученики</h2>
+      </div>
+    </div>
+
+    <% if @students.any? %>
+      <ul class="simple-list option-list">
+        <% @students.each do |student| %>
+          <li><span><%= student.name %></span></li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="empty-state">Список учеников пуст.</p>
+    <% end %>
+  </article>
+
+  <article class="card">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">Последние сессии</p>
+        <h2>История запусков</h2>
+      </div>
+    </div>
+
+    <% if @recent_sessions.any? %>
+      <div class="stack-list">
+        <% @recent_sessions.each do |session_record| %>
+          <%= link_to results_test_session_path(session_record), class: "resource-row" do %>
+            <div>
+              <strong><%= session_record.assessment.title %></strong>
+              <p><%= l(session_record.created_at, format: :short) %></p>
+            </div>
+            <%= status_badge(session_status_label(session_record), session_record.status) %>
+          <% end %>
+        <% end %>
+      </div>
+    <% else %>
+      <p class="empty-state">Класс ещё не участвовал в тестировании.</p>
+    <% end %>
+  </article>
+</section>

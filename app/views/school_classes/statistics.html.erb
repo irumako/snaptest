@@ -1,0 +1,37 @@
+<% page_title "Статистика #{@school_class.name}" %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">Статистика класса</p>
+    <h1><%= @school_class.name %></h1>
+    <p class="hero__text">Результаты прохождения тестов по каждому участнику.</p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Назад к классу", school_class_path(@school_class), class: "button button--ghost" %>
+  </div>
+</section>
+
+<section class="card table-shell">
+  <% if @participants.any? %>
+    <div class="table-head table-head--3">
+      <span>Участник</span>
+      <span>Дата</span>
+      <span>Результат</span>
+    </div>
+    <div class="table-body">
+      <% @participants.each do |participant| %>
+        <% score, total = participant.test_session.score_for(participant) %>
+        <div class="table__row table__row--3">
+          <div>
+            <strong><%= participant.display_name %></strong>
+            <p><%= participant.test_session.assessment.title %></p>
+          </div>
+          <div><%= l(participant.test_session.created_at, format: :short) %></div>
+          <div><strong><%= "#{score}/#{total}" %></strong></div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="empty-state">Статистика появится после прохождения тестов.</p>
+  <% end %>
+</section>

@@ -1,0 +1,25 @@
+<%= render "shared/errors", object: @school_class %>
+
+<%= form_with model: @school_class, class: "stack form-shell" do |form| %>
+  <div class="form-grid">
+    <label class="field">
+      <span>Название класса</span>
+      <%= form.text_field :name, required: true, placeholder: "Например, 8Б" %>
+    </label>
+
+    <label class="field">
+      <span>Описание</span>
+      <%= form.text_area :description, rows: 4, placeholder: "Любая информация для учителя" %>
+    </label>
+
+    <label class="field">
+      <span>Список учеников (по одному имени в строке)</span>
+      <%= form.text_area :student_names_text, rows: 10, value: @school_class.student_names_value, placeholder: "Анна Иванова\nМаксим Петров" %>
+    </label>
+  </div>
+
+  <div class="actions">
+    <%= form.submit(@school_class.persisted? ? "Сохранить изменения" : "Создать класс", class: "button button--primary") %>
+    <%= link_to "Отмена", school_classes_path, class: "button button--ghost" %>
+  </div>
+<% end %>

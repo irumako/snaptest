@@ -1,0 +1,6 @@
+<div id="<%= dom_id(test_session, :lobby_stats) %>" class="card card--soft">
+  <p class="eyebrow">Сводка</p>
+  <h2><%= test_session.participants_count_label %></h2>
+  <p><%= participant_mode_label(test_session) %></p>
+  <p><%= test_session.school_class&.name || "Свободное подключение" %></p>
+</div>

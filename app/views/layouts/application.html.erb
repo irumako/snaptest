@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <title><%= content_for(:title) || "Snaptest" %></title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Snaptest">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="app-shell <%= app_shell_class %>">
+    <div class="app-backdrop"></div>
+    <div class="app-frame">
+      <% if teacher_signed_in? %>
+        <aside class="sidebar">
+          <div>
+            <div class="brand">
+              <div class="brand__mark">S</div>
+              <div>
+                <strong>Snaptest</strong>
+                <p>Панель учителя</p>
+              </div>
+            </div>
+
+            <nav class="nav-links">
+              <%= link_to "Обзор", root_path, class: nav_link_class(root_path, dashboard_path) %>
+              <%= link_to "Тесты", tests_path, class: nav_link_class(tests_path) %>
+              <%= link_to "Классы", school_classes_path, class: nav_link_class(school_classes_path) %>
+              <%= link_to "Сессии", test_sessions_path, class: nav_link_class(test_sessions_path) %>
+            </nav>
+          </div>
+
+          <div class="sidebar__footer">
+            <p><%= current_teacher.name %></p>
+            <%= button_to "Выйти", session_path, method: :delete, class: "button button--ghost button--full" %>
+          </div>
+        </aside>
+      <% end %>
+
+      <main class="main-content">
+        <%= yield %>
+      </main>
+    </div>
+  </body>
+</html>

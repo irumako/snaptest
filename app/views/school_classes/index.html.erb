@@ -1,0 +1,34 @@
+<% page_title "Классы" %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">Управление классами</p>
+    <h1>Списки учеников</h1>
+    <p class="hero__text">Используйте классы, чтобы ученики входили в сессию по готовому списку имён.</p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Новый класс", new_school_class_path, class: "button button--primary" %>
+  </div>
+</section>
+
+<% if @school_classes.any? %>
+  <section class="content-grid content-grid--2">
+    <% @school_classes.each do |school_class| %>
+      <article class="card card--interactive">
+        <p class="eyebrow"><%= russian_count(school_class.students.count, "ученик", "ученика", "учеников") %></p>
+        <h2><%= school_class.name %></h2>
+        <p><%= school_class.description.presence || "Описание класса не заполнено." %></p>
+        <div class="actions">
+          <%= link_to "Открыть", school_class_path(school_class), class: "button button--primary" %>
+          <%= link_to "Изменить", edit_school_class_path(school_class), class: "button button--ghost" %>
+        </div>
+      </article>
+    <% end %>
+  </section>
+<% else %>
+  <section class="card empty-block">
+    <h2>Классов пока нет</h2>
+    <p>Создайте класс и вставьте список учеников по одному имени на строку.</p>
+    <%= link_to "Создать класс", new_school_class_path, class: "button button--primary" %>
+  </section>
+<% end %>

@@ -1,0 +1,58 @@
+<% page_title "Snaptest" %>
+
+<section class="page-header page-header--plain">
+  <div class="page-header__actions page-header__actions--right">
+    <%= link_to "Создать тест", new_test_path, class: "button button--ghost" %>
+    <%= link_to "Запустить сессию", new_test_session_path, class: "button button--primary" %>
+  </div>
+</section>
+
+<section class="metric-strip">
+  <article class="metric-tile">
+    <span>Тестов</span>
+    <strong><%= current_teacher.assessments.count %></strong>
+  </article>
+  <article class="metric-tile">
+    <span>Классов</span>
+    <strong><%= current_teacher.school_classes.count %></strong>
+  </article>
+  <article class="metric-tile">
+    <span>Сессий</span>
+    <strong><%= current_teacher.test_sessions.count %></strong>
+  </article>
+</section>
+<section class="card table-shell">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Активность</p>
+      <h2>Последние запуски</h2>
+    </div>
+    <%= link_to "История", test_sessions_path, class: "button button--ghost" %>
+  </div>
+
+  <% if @recent_sessions.any? %>
+    <div class="table-head">
+      <span>Тест</span>
+      <span>Класс</span>
+      <span>Статус</span>
+      <span>Действие</span>
+    </div>
+    <div class="table-body">
+      <% @recent_sessions.each do |test_session| %>
+        <div class="table__row">
+          <div>
+            <strong><%= test_session.assessment.title %></strong>
+            <p><%= l(test_session.created_at, format: :short) %></p>
+          </div>
+          <div><%= test_session.school_class&.name || "Без класса" %></div>
+          <div><%= status_badge(session_status_label(test_session), test_session.status) %></div>
+          <div><%= link_to "Результаты", results_test_session_path(test_session), class: "button button--ghost" %></div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="empty-state">История запусков появится после первой сессии.</p>
+  <% end %>
+</section>
+
+

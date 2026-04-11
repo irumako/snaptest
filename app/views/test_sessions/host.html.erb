@@ -1,0 +1,9 @@
+<% page_title "Проведение: #{@test_session.assessment.title}" %>
+
+<%= turbo_stream_from @test_session %>
+
+<section class="projector-layout projector-layout--single">
+  <div class="projector-main projector-main--single">
+    <%= render "host_stage", test_session: @test_session %>
+  </div>
+</section>

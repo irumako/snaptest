@@ -1,0 +1,80 @@
+﻿<% page_title @assessment.title %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">Тест</p>
+    <h1><%= @assessment.title %></h1>
+    <p class="hero__text"><%= @assessment.description.presence || "Описание теста не заполнено." %></p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Добавить вопрос", new_test_question_path(@assessment), class: "button button--primary" %>
+    <%= link_to "Запустить тест", new_test_session_path(test_id: @assessment.id), class: "button button--ghost" %>
+  </div>
+</section>
+
+<section class="metric-strip">
+  <article class="metric-tile">
+    <span>Вопросов</span>
+    <strong><%= @questions.count %></strong>
+  </article>
+  <article class="metric-tile">
+    <span>Формат</span>
+    <strong><%= @questions.any?(&:single_choice?) ? "Смешанный" : "Текст" %></strong>
+  </article>
+  <article class="metric-tile">
+    <span>Статус</span>
+    <strong>Готов к запуску</strong>
+  </article>
+</section>
+
+<% if @questions.any? %>
+  <section class="content-grid content-grid--2">
+    <% @questions.each_with_index do |question, index| %>
+      <article class="card">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Вопрос <%= index + 1 %></p>
+            <h2><%= question.body %></h2>
+          </div>
+          <%= status_badge(question.single_choice? ? "Выбор ответа" : "Текстовый ответ", "info") %>
+        </div>
+
+        <% if question.media_gallery.any? %>
+          <div class="media-grid media-grid--compact">
+            <% question.media_gallery.each do |image_url| %>
+              <img src="<%= image_url %>" alt="Иллюстрация вопроса">
+            <% end %>
+          </div>
+        <% elsif question.video_url.present? %>
+          <div class="video-card"><%= question.video_url %></div>
+        <% end %>
+
+        <% if question.single_choice? %>
+          <ul class="simple-list option-list">
+            <% question.answer_options.each do |option| %>
+              <li>
+                <span><%= option.content %></span>
+                <% if option.correct? %>
+                  <strong class="muted">Правильный</strong>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="muted">Правильный ответ: <strong><%= question.correct_text_answer %></strong></p>
+        <% end %>
+
+        <div class="actions">
+          <%= link_to "Изменить", edit_test_question_path(@assessment, question), class: "button button--ghost" %>
+          <%= button_to "Удалить", test_question_path(@assessment, question), method: :delete, class: "button button--ghost", form: { data: { turbo_confirm: "Удалить вопрос?" } } %>
+        </div>
+      </article>
+    <% end %>
+  </section>
+<% else %>
+  <section class="card empty-block">
+    <h2>В тесте пока нет вопросов</h2>
+    <p>Добавьте хотя бы один вопрос, чтобы тест можно было запустить.</p>
+    <%= link_to "Добавить вопрос", new_test_question_path(@assessment), class: "button button--primary" %>
+  </section>
+<% end %>

@@ -1,0 +1,23 @@
+<% page_title "Вход" %>
+
+<div class="auth-shell">
+  <section class="auth-card">
+    <div>
+      <h1>Вход для учителя</h1>
+    </div>
+
+    <%= form_with url: session_path, class: "stack" do |form| %>
+      <label class="field">
+        <span>Эл. почта</span>
+        <%= form.email_field :email, required: true, autofocus: true, placeholder: "teacher@example.ru" %>
+      </label>
+
+      <label class="field">
+        <span>Пароль</span>
+        <%= form.password_field :password, required: true %>
+      </label>
+
+      <%= form.submit "Войти", class: "button button--primary button--full" %>
+    <% end %>
+  </section>
+</div>

@@ -1,0 +1,97 @@
+ru:
+  hello: "Привет"
+
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      short: "%d.%m.%Y"
+      long: "%d %B %Y"
+    month_names:
+      - ~
+      - января
+      - февраля
+      - марта
+      - апреля
+      - мая
+      - июня
+      - июля
+      - августа
+      - сентября
+      - октября
+      - ноября
+      - декабря
+    abbr_month_names:
+      - ~
+      - янв
+      - фев
+      - мар
+      - апр
+      - май
+      - июн
+      - июл
+      - авг
+      - сен
+      - окт
+      - ноя
+      - дек
+
+  time:
+    formats:
+      default: "%d.%m.%Y %H:%M"
+      short: "%d.%m.%Y %H:%M"
+      long: "%d %B %Y, %H:%M"
+
+  errors:
+    format: "%{attribute} %{message}"
+    messages:
+      blank: "не может быть пустым"
+      taken: "уже используется"
+      inclusion: "имеет недопустимое значение"
+      invalid: "имеет неверный формат"
+      confirmation: "не совпадает с подтверждением"
+      too_short: "слишком короткое значение (минимум %{count})"
+      too_long: "слишком длинное значение (максимум %{count})"
+
+  activerecord:
+    models:
+      teacher: "Учитель"
+      assessment: "Тест"
+      question: "Вопрос"
+      answer_option: "Вариант ответа"
+      school_class: "Класс"
+      student: "Ученик"
+      test_session: "Сессия"
+      session_participant: "Участник"
+      session_answer: "Ответ"
+    attributes:
+      teacher:
+        name: "Имя"
+        email: "Эл. почта"
+        password: "Пароль"
+      assessment:
+        title: "Название"
+        description: "Описание"
+      question:
+        body: "Формулировка"
+        kind: "Тип вопроса"
+        position: "Позиция"
+        correct_text_answer: "Правильный ответ"
+      answer_option:
+        content: "Текст варианта"
+        position: "Позиция"
+      school_class:
+        name: "Название класса"
+        description: "Описание"
+      student:
+        name: "Имя"
+      test_session:
+        status: "Статус"
+        participant_mode: "Режим участников"
+        join_token: "Код подключения"
+        school_class: "Класс"
+      session_participant:
+        display_name: "Имя участника"
+        student_id: "Ученик"
+      session_answer:
+        answer_option_id: "Вариант ответа"
+        question_id: "Вопрос"

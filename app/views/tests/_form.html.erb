@@ -1,0 +1,20 @@
+﻿<%= render "shared/errors", object: @assessment %>
+
+<%= form_with model: @assessment, url: (@assessment.persisted? ? test_path(@assessment) : tests_path), class: "stack form-shell" do |form| %>
+  <div class="form-grid">
+    <label class="field">
+      <span>Название теста</span>
+      <%= form.text_field :title, required: true, placeholder: "Например, История России: 8 класс" %>
+    </label>
+
+    <label class="field">
+      <span>Описание</span>
+      <%= form.text_area :description, rows: 5, placeholder: "Кратко опишите цель теста и тему вопросов" %>
+    </label>
+  </div>
+
+  <div class="actions">
+    <%= form.submit(@assessment.persisted? ? "Сохранить изменения" : "Создать тест", class: "button button--primary") %>
+    <%= link_to "Отмена", tests_path, class: "button button--ghost" %>
+  </div>
+<% end %>

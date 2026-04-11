@@ -1,0 +1,10 @@
+<% if object.errors.any? %>
+  <article class="card card--danger">
+    <h3>Исправьте ошибки</h3>
+    <ul class="simple-list">
+      <% object.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </article>
+<% end %>

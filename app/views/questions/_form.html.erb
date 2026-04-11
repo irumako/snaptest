@@ -1,0 +1,59 @@
+<%= render "shared/errors", object: @question %>
+
+<%= form_with model: [@assessment, @question], url: (@question.persisted? ? test_question_path(@assessment, @question) : test_questions_path(@assessment)), class: "stack form-shell" do |form| %>
+  <div class="form-grid">
+    <label class="field">
+      <span>Текст вопроса</span>
+      <%= form.text_area :body, rows: 4, required: true, placeholder: "Введите формулировку вопроса" %>
+    </label>
+
+    <div class="grid grid--2">
+      <label class="field">
+        <span>Тип вопроса</span>
+        <%= form.select :kind, [["Один правильный вариант", "single_choice"], ["Текстовый ответ", "free_text"]] %>
+      </label>
+      <label class="field">
+        <span>Таймер, сек</span>
+        <%= form.number_field :time_limit_seconds, min: 0 %>
+      </label>
+    </div>
+
+    <label class="field">
+      <span>Изображения (по одной ссылке на строку)</span>
+      <%= form.text_area :image_urls_text, rows: 3, value: @question.image_urls_text || @question.media_gallery.join("\n"), placeholder: "https://..." %>
+    </label>
+
+    <label class="field">
+      <span>Ссылка на видео</span>
+      <%= form.url_field :video_url, placeholder: "https://..." %>
+    </label>
+  </div>
+
+  <article class="card card--soft">
+    <h3 class="panel-title">Варианты ответа</h3>
+    <p class="muted">Заполняйте этот блок для вопросов с выбором. Для текстовых ответов используйте поле ниже.</p>
+
+    <div class="stack">
+      <%= form.fields_for :answer_options do |option_fields| %>
+        <div class="option-row">
+          <%= option_fields.hidden_field :position, value: option_fields.index.to_i + 1 %>
+          <%= option_fields.text_field :content, placeholder: "Вариант ответа" %>
+          <label class="checkbox">
+            <%= option_fields.check_box :correct %>
+            <span>Верный</span>
+          </label>
+        </div>
+      <% end %>
+    </div>
+  </article>
+
+  <label class="field">
+    <span>Правильный текстовый ответ</span>
+    <%= form.text_field :correct_text_answer, placeholder: "Ответ для проверки текста" %>
+  </label>
+
+  <div class="actions">
+    <%= form.submit(@question.persisted? ? "Сохранить вопрос" : "Создать вопрос", class: "button button--primary") %>
+    <%= link_to "Назад к тесту", test_path(@assessment), class: "button button--ghost" %>
+  </div>
+<% end %>

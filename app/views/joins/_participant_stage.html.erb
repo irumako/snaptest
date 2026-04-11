@@ -1,0 +1,94 @@
+<% if participant.blank? && test_session.lobby? %>
+  <div class="stack">
+    <p class="hero__text">Подключитесь к тесту до начала. После старта вход будет закрыт.</p>
+    <%= render "entry_form", test_session: test_session, available_students: available_students %>
+  </div>
+<% elsif participant.blank? %>
+  <article class="card card--danger">
+    <h2>Сессия уже запущена</h2>
+    <p>Новые участники больше не могут присоединиться.</p>
+  </article>
+<% elsif test_session.lobby? %>
+  <div class="waiting-state">
+    <p class="eyebrow">Вы подключены</p>
+    <h2>Жди начала теста</h2>
+    <p>Как только учитель начнет сессию, вопрос появится автоматически.</p>
+  </div>
+<% elsif test_session.finished? %>
+  <div class="waiting-state">
+    <p class="eyebrow">Готово</p>
+    <h2>Сессия завершена</h2>
+    <p>Ваши ответы сохранены.</p>
+  </div>
+<% else %>
+  <% question = test_session.current_question %>
+  <% answer = participant.session_answers.find_by(question:) || participant.session_answers.build(question:, test_session:) %>
+
+  <div class="student-kahoot-stage">
+    <% if question.single_choice? %>
+      <%= form_with model: answer, url: session_answer_path, method: :post, class: "student-kahoot-form", data: { turbo_stream: true } do |form| %>
+        <%= hidden_field_tag :test_session_id, test_session.id %>
+        <div class="student-kahoot-meta">
+          <div class="student-kahoot-meta__question">
+            Вопрос <strong><%= test_session.current_question_position + 1 %></strong> из <strong><%= test_session.assessment.questions.count %></strong>
+          </div>
+          <% if test_session.current_question_deadline.present? %>
+            <div class="student-kahoot-meta__timer timer" data-controller="countdown" data-countdown-ends-at-value="<%= test_session.current_question_deadline.iso8601 %>">
+              <span data-countdown-target="value">00:00</span>
+            </div>
+          <% else %>
+            <div class="student-kahoot-meta__timer">
+              <span>--:--</span>
+            </div>
+          <% end %>
+        </div>
+        <% symbols = ["A", "B", "C", "D", "E", "F", "G", "H"] %>
+        <div class="student-kahoot-grid">
+          <% question.answer_options.each_with_index do |option, index| %>
+            <%= button_tag(
+              type: "submit",
+              name: "session_answer[answer_option_id]",
+              value: option.id,
+              class: ["student-kahoot-option", "student-kahoot-option--#{(index % 8) + 1}", ("is-selected" if answer.answer_option_id == option.id)].compact.join(" "),
+              aria: { label: "Ответ #{index + 1}" }
+            ) do %>
+              <span class="student-kahoot-option__symbol"><%= symbols[index % symbols.size] %></span>
+            <% end %>
+          <% end %>
+        </div>
+        <div id="answer_feedback" class="student-answer-feedback"></div>
+      <% end %>
+    <% else %>
+      <%= form_with model: answer, url: session_answer_path, method: :post, class: "student-kahoot-form student-kahoot-form--text", data: { turbo_stream: true, controller: "autosave-answer", action: "turbo:submit-end->autosave-answer#onSubmitEnd" } do |form| %>
+        <%= hidden_field_tag :test_session_id, test_session.id %>
+        <div class="student-kahoot-meta">
+          <div class="student-kahoot-meta__question">
+            Вопрос <strong><%= test_session.current_question_position + 1 %></strong> из <strong><%= test_session.assessment.questions.count %></strong>
+          </div>
+          <% if test_session.current_question_deadline.present? %>
+            <div class="student-kahoot-meta__timer timer" data-controller="countdown" data-countdown-ends-at-value="<%= test_session.current_question_deadline.iso8601 %>">
+              <span data-countdown-target="value">00:00</span>
+            </div>
+          <% else %>
+            <div class="student-kahoot-meta__timer">
+              <span>--:--</span>
+            </div>
+          <% end %>
+        </div>
+        <div class="student-kahoot-textarea-wrap" data-action="click->autosave-answer#focusField">
+          <%= form.text_area :text_response,
+                             value: answer.text_response,
+                             placeholder: "Введите ответ",
+                             autofocus: true,
+                             class: "student-kahoot-textarea",
+                             data: { autosave_answer_target: "field", action: "input->autosave-answer#queue input->autosave-answer#syncPreview blur->autosave-answer#submitNow" } %>
+        </div>
+        <div class="student-answer-preview">
+          <p class="student-answer-preview__label">Ваш ответ</p>
+          <p class="student-answer-preview__value" data-autosave-answer-target="preview"></p>
+        </div>
+        <div id="answer_feedback" class="student-answer-feedback"></div>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>

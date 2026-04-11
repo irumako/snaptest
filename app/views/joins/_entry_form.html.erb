@@ -1,0 +1,17 @@
+<%= form_with url: join_path(test_session.join_token), class: "stack" do %>
+  <% if test_session.participant_mode == "class_select" %>
+    <label class="field">
+      <span>Выберите своё имя</span>
+      <%= select_tag :student_id, options_from_collection_for_select(available_students, :id, :name), prompt: "Выберите имя", required: true %>
+    </label>
+  <% elsif test_session.participant_mode == "manual_name" %>
+    <label class="field">
+      <span>Введите имя</span>
+      <%= text_field_tag :display_name, nil, required: true, placeholder: "Ваше имя" %>
+    </label>
+  <% else %>
+    <p class="empty-state">Анонимный режим включён. Нажмите кнопку ниже, чтобы подключиться.</p>
+  <% end %>
+
+  <%= submit_tag "Присоединиться", class: "button button--primary button--full" %>
+<% end %>

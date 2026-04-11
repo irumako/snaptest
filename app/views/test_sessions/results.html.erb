@@ -1,0 +1,55 @@
+<% page_title "Результаты #{@test_session.assessment.title}" %>
+
+<section class="page-header">
+  <div class="page-header__intro">
+    <p class="eyebrow">Результаты сессии</p>
+    <h1><%= @test_session.assessment.title %></h1>
+    <p class="hero__text"><%= l(@test_session.created_at, format: :long) %></p>
+  </div>
+  <div class="page-header__actions">
+    <%= link_to "Экран ведущего", host_test_session_path(@test_session), class: "button button--ghost" %>
+    <%= link_to "Все сессии", test_sessions_path, class: "button button--primary" %>
+  </div>
+</section>
+
+<section class="metric-strip">
+  <article class="metric-tile">
+    <span>Режим</span>
+    <strong><%= participant_mode_label(@test_session) %></strong>
+  </article>
+  <article class="metric-tile">
+    <span>Участников</span>
+    <strong><%= @test_session.session_participants.count %></strong>
+  </article>
+  <article class="metric-tile">
+    <span>Вопросов</span>
+    <strong><%= @test_session.assessment.questions.count %></strong>
+  </article>
+</section>
+
+<section class="card table-shell">
+  <h2>Итоги участников</h2>
+
+  <% if @participants.any? %>
+    <div class="table-head table-head--3">
+      <span>Участник</span>
+      <span>Счёт</span>
+      <span>Ответов</span>
+    </div>
+    <div class="table-body">
+      <% @participants.each do |participant| %>
+        <% score, total = @test_session.score_for(participant) %>
+        <div class="table__row table__row--3">
+          <div>
+            <strong><%= @test_session.anonymous? ? "Анонимный участник" : participant.display_name %></strong>
+            <p><%= participant.student&.name %></p>
+          </div>
+          <div><strong><%= "#{score}/#{total}" %></strong></div>
+          <div><%= participant.session_answers.count %></div>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="empty-state">Пока нет ответов.</p>
+  <% end %>
+</section>
